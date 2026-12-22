@@ -2,6 +2,7 @@
 using ClinicSystem.Entities;
 using ClinicSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace ClinicSystem.Repositories.Classes
 {
@@ -15,37 +16,24 @@ namespace ClinicSystem.Repositories.Classes
         {
             return await dbContext.Set<TEntity>().FindAsync(id, ct);
         }
-        public async Task<int> AddAysnc(TEntity entity, CancellationToken ct = default)
+        public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
         {
             dbContext.Add(entity);
-            return await SaveChanges(ct);
+            return await dbContext.SaveChangesAsync(ct);
         }
-        public async Task<int> UpdateAysnc(TEntity entity, CancellationToken ct = default)
+        public async Task<int> UpdateAsync(TEntity entity, CancellationToken ct = default)
         {
             dbContext.Update(entity);
-            return await SaveChanges(ct);
+            return await dbContext.SaveChangesAsync(ct);
         }
-        public async Task<int> DeleteAysnc(TEntity entity, CancellationToken ct = default)
+        public async Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default)
         {
             dbContext.Remove(entity);
-            return await SaveChanges(ct);
+            return await dbContext.SaveChangesAsync(ct);
         }
-
-        private async Task<int> SaveChanges(CancellationToken ct = default)
+        public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> exp, CancellationToken ct = default)
         {
-            try
-            {
-                return await dbContext.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-
-                Console.WriteLine(ex.Message);
-                return 0;
-            }
+            return await dbContext.Set<TEntity>().AnyAsync(exp, ct);
         }
-
-
-
     }
 }

@@ -1,0 +1,53 @@
+﻿using ClinicSystem.DTOs.Doctor;
+using ClinicSystem.Services.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ClinicSystem.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class DoctorsController(IDoctorService doctorService) : ControllerBase
+    {
+        [HttpGet]
+        public async Task<ActionResult<DoctorDto>> GetAll(CancellationToken ct = default)
+        {
+            var result = await doctorService.GetAllAsync(ct);
+            return Ok(result);
+        }
+
+        [HttpGet("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<DoctorDto>> GetById(int id , CancellationToken ct = default)
+        {
+            var result = await doctorService.GetByIdAsync(id, ct);
+            return result is null ? NotFound() : Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<DoctorDto>> Create(CreateDoctorDto dto , CancellationToken ct = default)
+        {
+            var result = await doctorService.CreateAsync(dto, ct);
+            return CreatedAtAction("GetById", new { id = result.Id }, result);
+        }
+
+        [HttpPut("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> Update(int id , UpdateDoctorDto dto , CancellationToken ct = default)
+        {
+            var result = await doctorService.UpdateAsync(id, dto, ct);
+            return result ? NoContent() : NotFound();
+        }
+
+        [HttpDelete("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> Delete(int id , CancellationToken ct = default)
+        {
+            var result = await doctorService.DeleteAsync(id, ct);
+            return result ? NoContent() : NotFound();
+        }
+    }
+}
